@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Exam Progress Dashboard"
+description = "A local-first desktop dashboard for tracking syllabus coverage, topic mastery, daily study sessions, practice results, and readiness during the final month before an exam."
+version = "1.0.0"
+id = "artifacts/exam-progress-dashboard"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23964
+
+[services.development]
+run = "pnpm --filter @workspace/exam-progress-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/exam-progress-dashboard", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/exam-progress-dashboard/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23964"
+BASE_PATH = "/"
