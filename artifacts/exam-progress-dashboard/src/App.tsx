@@ -1048,35 +1048,29 @@ function Overview({
           variants={staggerItem}
           className="grid gap-5 lg:grid-cols-[1.55fr_0.85fr]"
         >
-          <section className="hero-surface relative overflow-hidden rounded-2xl p-6 md:p-8">
-            <div className="relative flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
-              <div>
-                <span className="hero-label font-mono text-[10px] font-medium uppercase tracking-[0.14em]">
-                  March 2027 · Class {activeClass}
-                </span>
-                <h2 className="mt-4 max-w-lg font-serif text-3xl font-semibold leading-[1.08] tracking-[-0.02em] md:text-[2.45rem]">
-                  {days ?? '—'} {days === 1 ? 'day' : 'days'} to make
-                  <br />
-                  <span className="hero-emphasis">the work count.</span>
-                </h2>
-                <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-                  {activeClass === '11'
-                    ? 'Physics opens on Mar 8, followed by Chemistry (Mar 12), Maths (Mar 19), and Biology (Mar 30).'
-                    : 'Part II opens on Mar 2, Chemistry (Mar 8), Physics (Mar 12), Maths (Mar 17), and Biology (Mar 29).'}
-                </p>
+          <section className="hero-surface exam-glass relative overflow-hidden" aria-label="Exam countdown">
+            <div className="exam-glass-content">
+              <div className="exam-glass-count">
+                <span className="exam-glass-eyebrow">Class {activeClass} exams</span>
+                <h2 className="exam-glass-number">{days ?? '—'}</h2>
+                <span className="exam-glass-caption">{days === 1 ? 'day remaining' : 'days remaining'}</span>
+                <div className="exam-glass-ring" style={{ '--readiness': `${readiness}%` } as React.CSSProperties}
+                  role="img" aria-label={`Study readiness ${readiness}%`}>
+                  <span>{readiness}%</span>
+                </div>
+                <span className="exam-glass-caption">Readiness</span>
               </div>
-              <div className="hero-date shrink-0 rounded-xl border px-5 py-4 text-center">
-                <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  First exam
-                </div>
-                <div className="mt-1.5 font-serif text-2xl font-semibold tabular-nums">
-                  {data.exam.date
-                    ? dateLabel(data.exam.date, { month: 'short', day: 'numeric' })
-                    : 'Not set'}
-                </div>
-                <div className="mt-1 max-w-[140px] truncate text-xs text-muted-foreground">
-                  {activeClass === '11' ? 'Plus One HSE' : 'Plus Two HSE'}
-                </div>
+              <div className="exam-glass-schedule">
+                <Link href="/timetable" className="exam-glass-row focus-ring">
+                  <strong>First exam</strong>
+                  <span>{data.exam.date ? dateLabel(data.exam.date, { month: 'short', day: 'numeric' }) : 'Date not set'}</span>
+                </Link>
+                {KERALA_EXAM_TIMETABLE[activeClass].filter((entry) => entry.pcmbSubject && entry.date !== data.exam.date).slice(0, 3).map((entry) => (
+                  <Link key={entry.slNo} href="/timetable" className="exam-glass-row focus-ring">
+                    <strong>{entry.pcmbSubject}</strong>
+                    <span>{dateLabel(entry.date, { month: 'short', day: 'numeric' })} · {entry.session}</span>
+                  </Link>
+                ))}
               </div>
             </div>
           </section>
