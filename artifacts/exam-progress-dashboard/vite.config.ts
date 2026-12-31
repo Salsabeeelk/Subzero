@@ -20,7 +20,7 @@ const offlineApp = () => ({
   name: 'subzero-offline-app',
   apply: 'build' as const,
   generateBundle(_options: unknown, bundle: Record<string, unknown>) {
-    const files = [...new Set(['index.html', 'manifest.webmanifest', 'icon-192.png',
+    const files = [...new Set(['index.html', 'manifest.json', 'manifest.webmanifest', 'icon-192.png',
       'icon-512.png', 'subzero-mark.svg', 'favicon.svg', ...Object.keys(bundle)])];
     const version = createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 12);
     const script = `

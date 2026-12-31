@@ -8,6 +8,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { CommandPalette, type CommandItem } from '@/components/command-palette';
 import { ChapterProgress } from '@/components/chapter-progress';
 import { SubzeroMark } from '@/components/subzero-mark';
+import { InstallApp } from '@/components/install-app';
 import { loadWallpaper, WallpaperSettings, WALLPAPER_KEY, type Wallpaper } from '@/components/wallpaper-settings';
 import { applyImagePalette } from '@/lib/image-palette';
 import { normalizeLabResources, type LabResource } from '@/lib/lab-resources';
@@ -3026,6 +3027,7 @@ function SettingsPage({
             <div className="mt-5 border-t pt-5">
               <WallpaperSettings value={wallpaper} onSave={onWallpaper} />
             </div>
+            <InstallApp />
           </Card>
 
           <Card className="p-6">
@@ -3444,6 +3446,15 @@ function App() {
   const [root, setRoot] = useState<RootState>(loadRoot);
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const [wallpaper, setWallpaper] = useState<Wallpaper | null>(loadWallpaper);
+  const [ambientShapes] = useState(() => Array.from({ length: 4 }, (_, index) => ({
+    left: `${8 + Math.random() * 76}%`,
+    top: `${8 + Math.random() * 76}%`,
+    '--drift-x': `${(Math.random() > .5 ? 1 : -1) * (12 + Math.random() * 18)}vw`,
+    '--drift-y': `${(Math.random() > .5 ? 1 : -1) * (10 + Math.random() * 18)}vh`,
+    animationDuration: `${28 + Math.random() * 22}s`,
+    animationDelay: `${-Math.random() * 20}s`,
+    '--shape-size': `${36 + index * 7}vmin`,
+  })));
   useEffect(() => applyImagePalette(wallpaper?.src), [wallpaper?.src]);
 
   const saveWallpaper = (value: Wallpaper | null) => {
@@ -3479,6 +3490,9 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {!wallpaper && <div className="ambient-background" aria-hidden="true">
+        {ambientShapes.map((style, index) => <span key={index} style={style as React.CSSProperties} />)}
+      </div>}
       {theme === 'light' && wallpaper && (
         <div className="wallpaper-layer" aria-hidden="true">
           <img className={wallpaper.portrait ? 'wallpaper-landscape' : undefined} src={wallpaper.src} alt="" style={{

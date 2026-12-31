@@ -849,3 +849,67 @@ body { background: radial-gradient(ellipse at top left, #e1e1e1, transparent 55%
   .hero-surface.countdown-glass::before { padding: 2px; }
 }
 
+/* Ambient colour stays behind the interface and never covers a wallpaper. */
+body { background: #f1f1f5; }
+.dark body { background: #15131c; }
+.ambient-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.ambient-background span {
+  position: absolute;
+  width: var(--shape-size);
+  height: var(--shape-size);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--shape-color), transparent 70%);
+  transform: translate(-50%, -50%);
+  animation: ambient-drift 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+:root { --ambient-a: 164 182 234 / .32; --ambient-b: 218 173 211 / .27; --ambient-c: 156 209 214 / .25; }
+.ambient-background span:nth-child(1), .ambient-background span:nth-child(4) { --shape-color: rgb(var(--ambient-a)); }
+.ambient-background span:nth-child(2) { --shape-color: rgb(var(--ambient-b)); }
+.ambient-background span:nth-child(3) { --shape-color: rgb(var(--ambient-c)); }
+.dark {
+  --ambient-a: 115 83 172 / .19;
+  --ambient-b: 137 101 178 / .13;
+  --ambient-c: 91 79 147 / .16;
+  --background: 258 18% 9%;
+  --card: 258 15% 13%;
+  --popover: 258 15% 15%;
+  --border: 258 12% 23%;
+  --input: 258 12% 26%;
+  --secondary: 258 13% 20%;
+  --muted: 258 12% 19%;
+  --surface-hover: 258 12% 22%;
+  --surface-elevated: 258 12% 18%;
+  --sidebar: 258 15% 13%;
+  --sidebar-accent: 258 13% 22%;
+  --glass-tint: 34 30 43;
+}
+.dark.image-palette {
+  --primary: 258 22% 80%;
+  --ring: 258 20% 70%;
+  --accent: 258 20% 68%;
+  --secondary: 258 13% 20%;
+  --surface-hover: 258 12% 22%;
+  --sidebar-primary: 258 22% 80%;
+}
+.app-shell { position: relative; z-index: 1; }
+@keyframes ambient-drift {
+  from { transform: translate(-50%, -50%); }
+  to { transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))); }
+}
+.hero-surface.countdown-glass::before, .hero-surface.countdown-glass::after { content: none; }
+.hero-surface.countdown-glass, .dark .hero-surface.countdown-glass {
+  background: transparent;
+  box-shadow: 0 8px 24px -20px var(--glass-shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-background span { animation: none; will-change: auto; }
+}
+
