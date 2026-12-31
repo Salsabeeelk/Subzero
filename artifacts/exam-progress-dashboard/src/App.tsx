@@ -1048,30 +1048,24 @@ function Overview({
           variants={staggerItem}
           className="grid gap-5 lg:grid-cols-[1.55fr_0.85fr]"
         >
-          <section className="hero-surface exam-glass relative overflow-hidden" aria-label="Exam countdown">
-            <div className="exam-glass-content">
-              <div className="exam-glass-count">
-                <span className="exam-glass-eyebrow">Class {activeClass} exams</span>
-                <h2 className="exam-glass-number">{days ?? '—'}</h2>
-                <span className="exam-glass-caption">{days === 1 ? 'day remaining' : 'days remaining'}</span>
-                <div className="exam-glass-ring" style={{ '--readiness': `${readiness}%` } as React.CSSProperties}
-                  role="img" aria-label={`Study readiness ${readiness}%`}>
-                  <span>{readiness}%</span>
-                </div>
-                <span className="exam-glass-caption">Readiness</span>
+          <section className="hero-surface countdown-glass relative overflow-hidden" aria-label="Exam countdown">
+            <div className="countdown-glass-content">
+              <div className="min-w-0">
+                <span className="countdown-glass-label">March 2027 · Class {activeClass}</span>
+                <h2 className="countdown-glass-title">
+                  {days ?? '—'} {days === 1 ? 'day' : 'days'} to make<br />the work count.
+                </h2>
+                <p className="countdown-glass-description">
+                  {activeClass === '11'
+                    ? 'Physics opens on Mar 8, followed by Chemistry (Mar 12), Maths (Mar 19), and Biology (Mar 30).'
+                    : 'Part II opens on Mar 2, Chemistry (Mar 8), Physics (Mar 12), Maths (Mar 17), and Biology (Mar 29).'}
+                </p>
               </div>
-              <div className="exam-glass-schedule">
-                <Link href="/timetable" className="exam-glass-row focus-ring">
-                  <strong>First exam</strong>
-                  <span>{data.exam.date ? dateLabel(data.exam.date, { month: 'short', day: 'numeric' }) : 'Date not set'}</span>
-                </Link>
-                {KERALA_EXAM_TIMETABLE[activeClass].filter((entry) => entry.pcmbSubject && entry.date !== data.exam.date).slice(0, 3).map((entry) => (
-                  <Link key={entry.slNo} href="/timetable" className="exam-glass-row focus-ring">
-                    <strong>{entry.pcmbSubject}</strong>
-                    <span>{dateLabel(entry.date, { month: 'short', day: 'numeric' })} · {entry.session}</span>
-                  </Link>
-                ))}
-              </div>
+              <Link href="/timetable" className="countdown-glass-date focus-ring">
+                <span>First exam</span>
+                <strong>{data.exam.date ? dateLabel(data.exam.date, { month: 'short', day: 'numeric' }) : 'Not set'}</strong>
+                <small>{activeClass === '11' ? 'Plus One HSE' : 'Plus Two HSE'}</small>
+              </Link>
             </div>
           </section>
 
