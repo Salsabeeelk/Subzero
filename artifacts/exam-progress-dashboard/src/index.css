@@ -820,3 +820,29 @@ body { background: radial-gradient(ellipse at top left, #e1e1e1, transparent 55%
   .countdown-glass-date { flex-direction: row; justify-content: space-between; flex-wrap: wrap; }
 }
 
+/* Keep the center sharp and refract only the narrow glass rim. */
+.countdown-glass-defs { position: absolute; pointer-events: none; }
+.hero-surface.countdown-glass, .dark .hero-surface.countdown-glass {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.hero-surface.countdown-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 7px;
+  pointer-events: none;
+  backdrop-filter: url(#countdown-refraction);
+  -webkit-backdrop-filter: url(#countdown-refraction);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+}
+.countdown-glass-content { position: relative; z-index: 1; }
+@media (max-width: 640px) {
+  .hero-surface.countdown-glass::before { padding: 5px; }
+}
+
