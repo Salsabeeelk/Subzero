@@ -32,14 +32,12 @@ export const SPRING_TACTILE: Transition = {
 
 /** Standard page transition used across top-level routes. */
 export const pageVariants: Variants = {
-  initial: { opacity: 0, y: 10 },
+  initial: { y: 8 },
   animate: {
-    opacity: 1,
     y: 0,
     transition: { duration: 0.28, ease: EASE_OUT_EXPO },
   },
   exit: {
-    opacity: 0,
     y: -6,
     transition: { duration: 0.16, ease: EASE_STANDARD },
   },
@@ -58,9 +56,8 @@ export const staggerContainer: Variants = {
 
 /** Single item reveal inside a staggerContainer. */
 export const staggerItem: Variants = {
-  initial: { opacity: 0, y: 10 },
+  initial: { y: 6 },
   animate: {
-    opacity: 1,
     y: 0,
     transition: { duration: 0.32, ease: EASE_OUT_EXPO },
   },
