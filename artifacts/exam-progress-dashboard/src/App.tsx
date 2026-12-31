@@ -656,7 +656,7 @@ function Shell({
         >
           {navItems.map(({ href, label, icon: Icon }) => {
             const active = location === href;
-            const isHovered = hoveredNav === href && !active;
+            const highlighted = (hoveredNav ?? location) === href;
 
             return (
               <Link
@@ -671,17 +671,9 @@ function Shell({
                 }`}
                 data-testid={`link-nav-${label.toLowerCase().replaceAll(' ', '-')}`}
               >
-                {isHovered && (
+                {highlighted && (
                   <motion.span
-                    layoutId="sidebar-hover-rail"
-                    aria-hidden="true"
-                    transition={SPRING_SLIDE}
-                    className="pointer-events-none absolute inset-0 rounded-lg bg-sidebar-accent/70"
-                  />
-                )}
-                {active && (
-                  <motion.span
-                    layoutId="sidebar-active-pill"
+                    layoutId="sidebar-navigation-highlight"
                     aria-hidden="true"
                     transition={SPRING_SLIDE}
                     className="pointer-events-none absolute inset-0 rounded-lg bg-sidebar-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
@@ -801,24 +793,31 @@ function Shell({
                   </button>
                 ))}
               </div>
-              <nav className="grid gap-1 overflow-y-auto">
+              <nav className="grid gap-1 overflow-y-auto" aria-label="Drawer navigation"
+                onMouseLeave={() => setHoveredNav(null)}>
                 {navItems.map(({ href, label, icon: Icon }) => {
                   const active = location === href;
                   return (
                     <Link
                       key={href}
                       href={href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium no-underline transition-colors ${
+                      onMouseEnter={() => setHoveredNav(href)}
+                      onFocus={() => setHoveredNav(href)}
+                      onClick={() => { setHoveredNav(null); setMobileOpen(false); }}
+                      className={`focus-ring relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium no-underline transition-colors ${
                         active
-                          ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                          : 'text-sidebar-foreground/78 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground'
+                          ? 'text-sidebar-accent-foreground'
+                          : 'text-sidebar-foreground/78 hover:text-sidebar-accent-foreground'
                       }`}
                     >
-                      <Icon size={17} />
-                      <span>{label}</span>
+                      {(hoveredNav ?? location) === href && <motion.span
+                        layoutId="drawer-navigation-highlight" aria-hidden="true" transition={SPRING_SLIDE}
+                        className="pointer-events-none absolute inset-0 rounded-lg bg-sidebar-accent"
+                      />}
+                      <Icon size={17} className="relative z-10" />
+                      <span className="relative z-10">{label}</span>
                       {active && (
-                        <ChevronRight size={14} className="ml-auto opacity-75" />
+                        <ChevronRight size={14} className="relative z-10 ml-auto opacity-75" />
                       )}
                     </Link>
                   );
