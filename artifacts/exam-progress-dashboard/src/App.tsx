@@ -10,6 +10,8 @@ import { ChapterProgress } from '@/components/chapter-progress';
 import { SubzeroMark } from '@/components/subzero-mark';
 import { loadWallpaper, WallpaperSettings, WALLPAPER_KEY, type Wallpaper } from '@/components/wallpaper-settings';
 import { applyImagePalette } from '@/lib/image-palette';
+import { normalizeLabResources, type LabResource } from '@/lib/lab-resources';
+import { LabResources } from '@/components/lab-resources';
 import { isCalendarDate, isWorkspaceBackup } from '@/lib/workspace-validation';
 import {
   AnimatedModal,
@@ -171,6 +173,7 @@ type RootState = {
   profile: { name: string };
   classes: Record<ClassLevel, ClassWorkspace>;
   labs: Record<string, LabProgress>;
+  labResources: LabResource[];
 };
 
 const localDate = (d: Date) =>
@@ -279,6 +282,7 @@ const emptyRoot = (): RootState => ({
     '12': seedClassWorkspace('12'),
   },
   labs: {},
+  labResources: normalizeLabResources(undefined, VIRTUAL_LAB_RESOURCES),
 });
 
 const normalizeClassWorkspace = (
@@ -327,6 +331,7 @@ const normalizeRoot = (value: unknown): RootState => {
       '12': normalizeClassWorkspace('12', parsed.classes?.['12']),
     },
     labs: parsed.labs && typeof parsed.labs === 'object' ? parsed.labs : {},
+    labResources: normalizeLabResources(parsed.labResources, VIRTUAL_LAB_RESOURCES),
   };
 };
 
@@ -1786,9 +1791,13 @@ function Timetable({ activeClass }: { activeClass: ClassLevel }) {
 function VirtualLabs({
   labs,
   onUpdateLab,
+  resources,
+  onResourcesChange,
 }: {
   labs: Record<string, LabProgress>;
   onUpdateLab: (id: string, next: LabProgress) => void;
+  resources: LabResource[];
+  onResourcesChange: (resources: LabResource[]) => void;
 }) {
   const [filter, setFilter] = useState('all');
   const filtered = KERALA_LAB_EXPERIMENTS.filter(
@@ -1809,38 +1818,7 @@ function VirtualLabs({
         description="Kerala Plus Two practical exams cover experiments from both Class 11 and Class 12 together. Launch official simulations below and track each experiment."
       />
 
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
-        {VIRTUAL_LAB_RESOURCES.map((res) => (
-          <a
-            key={res.id}
-            href={res.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="focus-ring card-surface group flex flex-col justify-between rounded-2xl p-5 no-underline transition-all hover:border-primary/45"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <Pill tone={res.id === 'olabs' ? 'teal' : 'neutral'}>
-                  {res.tag}
-                </Pill>
-                <ExternalLink
-                  size={15}
-                  className="text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                />
-              </div>
-              <h2 className="mt-3.5 font-serif text-xl font-semibold text-foreground">
-                {res.name}
-              </h2>
-              <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
-                {res.description}
-              </p>
-            </div>
-            <div className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-primary">
-              Open lab portal <ArrowRight size={12} />
-            </div>
-          </a>
-        ))}
-      </div>
+      <LabResources resources={resources} onChange={onResourcesChange} />
 
       <Card className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b bg-background/45 p-4">
@@ -3419,7 +3397,8 @@ function Router({
               {() => <Timetable activeClass={activeClass} />}
             </Route>
             <Route path="/labs">
-              {() => <VirtualLabs labs={root.labs} onUpdateLab={updateLab} />}
+              {() => <VirtualLabs labs={root.labs} onUpdateLab={updateLab} resources={root.labResources}
+                onResourcesChange={(labResources) => setRoot({ ...root, labResources })} />}
             </Route>
             <Route path="/planner">
               {() => <Planner data={activeData} update={updateClass} />}

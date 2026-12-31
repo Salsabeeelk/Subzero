@@ -1,4 +1,5 @@
 import { z } from 'zod/v4';
+import { safeLabUrl } from './lab-resources';
 
 export const isCalendarDate = (value: string): boolean => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -45,6 +46,7 @@ const backup = z.object({
   onboarded: z.boolean(), activeClass: z.enum(['11', '12']), profile: z.object({ name: z.string() }),
   classes: z.object({ '11': workspace, '12': workspace }),
   labs: z.record(z.string(), z.object({ practiced: z.boolean(), record: z.boolean(), viva: z.boolean() })),
+  labResources: z.array(z.object({ id, name: z.string().trim().min(1).max(100), url: z.string().refine((url) => !!safeLabUrl(url)) })).optional(),
 });
 
 export const isWorkspaceBackup = (value: unknown): boolean => backup.safeParse(value).success;

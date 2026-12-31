@@ -66,28 +66,9 @@ export const FIRST_PCMB_EXAM_DATE: Record<ClassLevel, string> = {
 
 export const VIRTUAL_LAB_RESOURCES = [
   {
-    id: 'olabs',
-    name: 'OLabs (Amrita & C-DAC)',
-    description:
-      'Interactive virtual experiments for Physics, Chemistry, and Biology aligned with NCERT & Kerala Higher Secondary labs.',
-    url: 'https://www.olabs.edu.in',
-    tag: 'Primary Virtual Lab',
-  },
-  {
-    id: 'samagra',
-    name: 'Samagra eResource Portal (KITE)',
-    description:
-      'Official Kerala SCERT / KITE repository with latest Class 11 & 12 e-textbooks, diagrams, and digital learning aids.',
-    url: 'https://samagra.kite.kerala.gov.in',
-    tag: 'Textbooks & Aids',
-  },
-  {
-    id: 'mukulam',
-    name: 'Mukulam Portal (KITE)',
-    description:
-      'Higher Secondary portal by General Education Dept & KITE featuring question pools and virtual lab experiment references.',
-    url: 'https://mukulam.kite.kerala.gov.in',
-    tag: 'HSE References',
+    id: 'virtual-lab',
+    name: 'Virtual Lab',
+    url: 'https://virtual-lab.unaux.com/',
   },
 ] as const;
 
