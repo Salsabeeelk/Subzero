@@ -1,4 +1,5 @@
 import path from 'path';
+import { createHash } from 'node:crypto';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -14,11 +15,45 @@ if (Number.isNaN(port) || port <= 0) {
 
 const basePath = process.env.BASE_PATH ?? '/';
 
+// Precache the production bundle so the installed app can reopen offline.
+const offlineApp = () => ({
+  name: 'subzero-offline-app',
+  apply: 'build' as const,
+  generateBundle(_options: unknown, bundle: Record<string, unknown>) {
+    const files = [...new Set(['index.html', 'manifest.webmanifest', 'icon-192.png',
+      'icon-512.png', 'subzero-mark.svg', 'favicon.svg', ...Object.keys(bundle)])];
+    const version = createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 12);
+    const script = `
+const scope = self.registration.scope;
+const prefix = 'subzero-offline-' + encodeURIComponent(scope) + '-';
+const cacheName = prefix + '${version}';
+const files = ${JSON.stringify(files)}.map(file => new URL(file, scope).href);
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(prefix) && key !== cacheName).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).then(response => response.ok ? response : caches.match(new URL('index.html', scope).href, {cacheName}).then(cached => cached || response)).catch(() => caches.match(new URL('index.html', scope).href, {cacheName})));
+  } else if (files.includes(request.url)) {
+    event.respondWith(caches.match(request, {cacheName}).then(cached => cached || fetch(request)));
+  }
+});`;
+    (this as unknown as { emitFile: (file: { type: 'asset'; fileName: string; source: string }) => void })
+      .emitFile({ type: 'asset', fileName: 'sw.js', source: script });
+  },
+});
+
 export default defineConfig({
   base: basePath,
   plugins: [
     react(),
     tailwindcss(),
+    offlineApp(),
     ...(process.env.REPL_ID !== undefined ? [runtimeErrorOverlay()] : []),
     ...(process.env.NODE_ENV !== 'production' &&
     process.env.REPL_ID !== undefined
