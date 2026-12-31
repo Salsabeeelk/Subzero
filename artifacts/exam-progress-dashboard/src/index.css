@@ -840,6 +840,24 @@ body { background: radial-gradient(ellipse at top left, #e1e1e1, transparent 55%
   -webkit-mask-composite: xor;
 }
 .countdown-glass-content { position: relative; z-index: 1; }
+.countdown-glass-content > .min-w-0 { position: relative; isolation: isolate; }
+.countdown-glass-content > .min-w-0::before {
+  content: '';
+  position: absolute;
+  inset: -.65rem -.8rem;
+  z-index: -1;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at left center, rgb(255 255 255 / .76), rgb(255 255 255 / .34) 65%, transparent 100%);
+  pointer-events: none;
+}
+.countdown-glass-title, .countdown-glass-description {
+  color: hsl(var(--foreground));
+  text-shadow: 0 1px 2px rgb(255 255 255 / .85);
+}
+.dark .countdown-glass-content > .min-w-0::before {
+  background: radial-gradient(ellipse at left center, rgb(0 0 0 / .65), rgb(0 0 0 / .28) 65%, transparent 100%);
+}
+.dark .countdown-glass-title, .dark .countdown-glass-description { text-shadow: 0 1px 2px rgb(0 0 0 / .8); }
 @media (max-width: 640px) {
   .hero-surface.countdown-glass::before { padding: 2px; }
 }
