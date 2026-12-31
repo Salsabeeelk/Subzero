@@ -5,11 +5,25 @@ type WallpaperImage = { src: string; x: number; y: number; zoom: number };
 export type Wallpaper = WallpaperImage & { portrait?: WallpaperImage };
 export const WALLPAPER_KEY = 'focusmark-wallpaper-v1';
 
+const stockWallpaper = (): Wallpaper => ({
+  src: `${import.meta.env.BASE_URL}spider-landscape.jpg`, x: 50, y: 50, zoom: 1,
+  portrait: { src: `${import.meta.env.BASE_URL}spider-portrait.png`, x: 50, y: 50, zoom: 1 },
+});
+
+function isWallpaperImage(value: unknown): value is WallpaperImage {
+  if (!value || typeof value !== 'object') return false;
+  const image = value as Partial<WallpaperImage>;
+  const stock = stockWallpaper();
+  return typeof image.src === 'string' && (image.src.startsWith('data:image/jpeg;base64,') ||
+    image.src === stock.src || image.src === stock.portrait?.src) &&
+    Number.isFinite(image.x) && Number.isFinite(image.y) && Number.isFinite(image.zoom);
+}
+
 export function loadWallpaper(): Wallpaper | null {
   try {
     const raw = JSON.parse(localStorage.getItem(WALLPAPER_KEY) ?? 'null');
-    return raw && typeof raw.src === 'string' && raw.src.startsWith('data:image/jpeg;base64,')
-      && Number.isFinite(raw.x) && Number.isFinite(raw.y) && Number.isFinite(raw.zoom) ? raw : null;
+    const portrait = raw?.portrait;
+    return isWallpaperImage(raw) && (!portrait || isWallpaperImage(portrait)) ? { ...raw, portrait } : null;
   } catch { return null; }
 }
 
@@ -72,6 +86,15 @@ export function WallpaperSettings({ value, onSave }: {
       <div>
         <h3 className="font-serif text-xl font-semibold">Wallpaper and colour</h3>
         <p className="mt-1 text-xs text-muted-foreground">Add a landscape and an optional portrait image. Drag the preview to position it and adjust the zoom. Colours are sampled from the wallpaper.</p>
+      </div>
+      <div className="grid gap-2">
+        <span className="text-xs font-semibold">Stock wallpaper</span>
+        <button type="button" className="focus-ring card-surface flex items-center gap-3 rounded-xl p-2 text-left"
+          onClick={() => { setDraft(stockWallpaper()); setError(''); setMessage('Spider-Man preview selected. Apply wallpaper to save.'); }}>
+          <img src={`${import.meta.env.BASE_URL}spider-landscape.jpg`} alt="" className="h-12 w-20 rounded-lg object-cover" />
+          <img src={`${import.meta.env.BASE_URL}spider-portrait.png`} alt="" className="h-12 w-7 rounded-lg object-cover" />
+          <span className="text-sm font-semibold">Spider-Man</span>
+        </button>
       </div>
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Wallpaper orientation">
         {(['landscape', 'portrait'] as const).map((item) => (

@@ -28,6 +28,7 @@ const scope = self.registration.scope;
 const prefix = 'subzero-offline-' + encodeURIComponent(scope) + '-';
 const cacheName = prefix + '${version}';
 const files = ${JSON.stringify(files)}.map(file => new URL(file, scope).href);
+const stockImages = ['spider-landscape.jpg', 'spider-portrait.png'].map(file => new URL(file, scope).href);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
 });
@@ -41,6 +42,14 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request).then(response => response.ok ? response : caches.match(new URL('index.html', scope).href, {cacheName}).then(cached => cached || response)).catch(() => caches.match(new URL('index.html', scope).href, {cacheName})));
   } else if (files.includes(request.url)) {
     event.respondWith(caches.match(request, {cacheName}).then(cached => cached || fetch(request)));
+  } else if (stockImages.includes(request.url)) {
+    event.respondWith(caches.open(cacheName).then(async cache => {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone());
+      return response;
+    }));
   }
 });`;
     (this as unknown as { emitFile: (file: { type: 'asset'; fileName: string; source: string }) => void })
