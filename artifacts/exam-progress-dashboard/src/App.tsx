@@ -1049,14 +1049,6 @@ function Overview({
           className="grid gap-5 lg:grid-cols-[1.55fr_0.85fr]"
         >
           <section className="hero-surface countdown-glass relative overflow-hidden" aria-label="Exam countdown">
-            <svg className="countdown-glass-defs" aria-hidden="true" width="0" height="0">
-              <defs>
-                <filter id="countdown-refraction" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
-                  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="1" seed="4" result="surface" />
-                  <feDisplacementMap in="SourceGraphic" in2="surface" scale="12" xChannelSelector="R" yChannelSelector="G" />
-                </filter>
-              </defs>
-            </svg>
             <div className="countdown-glass-content">
               <div className="min-w-0">
                 <span className="countdown-glass-label">March 2027 · Class {activeClass}</span>
