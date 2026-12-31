@@ -1,8 +1,8 @@
 
 const scope = self.registration.scope;
 const prefix = 'subzero-offline-' + encodeURIComponent(scope) + '-';
-const cacheName = prefix + '63a0dab532d7';
-const files = ["index.html","manifest.webmanifest","icon-192.png","icon-512.png","subzero-mark.svg","favicon.svg","assets/index-6A4MNAYc.css","assets/index-CVRNkQcg.js"].map(file => new URL(file, scope).href);
+const cacheName = prefix + 'de8d4282cf55';
+const files = ["index.html","manifest.webmanifest","icon-192.png","icon-512.png","subzero-mark.svg","favicon.svg","assets/index-BAzAw7be.css","assets/index-CIeqnLPQ.js"].map(file => new URL(file, scope).href);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
 });
